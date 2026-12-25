@@ -9,7 +9,7 @@
   <body>
     <div class="center">
       <div class="media" role="button" tabindex="0" aria-label="Play Old Man yells video">
-        <video src="oldman.mp4" preload="metadata" playsinline poster="oldman.jpg"></video>
+        <video src="oldman.mp4" preload="none" playsinline poster="oldman.jpg"></video>
       </div>
     </div>
 
@@ -23,25 +23,28 @@
         const video = container.querySelector('video');
 
         const playFromStart = () => {
-          video.currentTime = 0;
+          if (video.error) {
+            video.load();
+          } else if (!video.paused && !video.ended) {
+            return;
+          } else if (video.currentTime > 0) {
+            video.currentTime = 0;
+          }
+
           const playPromise = video.play();
           if (playPromise && typeof playPromise.then === 'function') {
             playPromise.catch((error) => {
-              console.warn('Video playback blocked until user interaction.', error);
+              console.warn('Video playback failed.', error);
             });
           }
         };
 
-        container.addEventListener('click', () => {
-          if (video.paused || video.ended) {
-            playFromStart();
-          }
-        });
+        container.addEventListener('click', playFromStart);
 
         container.addEventListener('keydown', (event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            if (video.paused || video.ended) {
+            if (!event.repeat || !video.error) {
               playFromStart();
             }
           }
